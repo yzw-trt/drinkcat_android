@@ -25,6 +25,18 @@
 
 生成文件：`app/build/outputs/apk/debug/app-debug.apk`
 
+正式签名包：
+
+```bash
+cp keystore.properties.example keystore.properties
+# 编辑 keystore.properties，填入本机 keystore 路径与密码
+./gradlew assembleRelease
+```
+
+也可通过环境变量提供签名信息：`DRINKCAT_STORE_FILE`、`DRINKCAT_STORE_PASSWORD`、`DRINKCAT_KEY_ALIAS`、`DRINKCAT_KEY_PASSWORD`。
+
+`keystore.properties`、`.jks` / `.keystore` 已加入 `.gitignore`，不要提交到仓库。
+
 ## 截图测试
 
 ```bash
@@ -33,7 +45,14 @@
 
 ## 发布
 
-推送 `v*` 标签后，GitHub Actions 会构建 APK 并上传到对应 Release。请在确认界面截图后再打标签发布。
+推送 `v*` 标签后，GitHub Actions 会构建 APK 并上传到对应 Release。若仓库已配置以下 Secrets，将构建正式签名包：
+
+- `DRINKCAT_KEYSTORE_BASE64`
+- `DRINKCAT_STORE_PASSWORD`
+- `DRINKCAT_KEY_ALIAS`
+- `DRINKCAT_KEY_PASSWORD`
+
+未配置 Secrets 时，工作流仍会回退构建 debug APK。
 
 ## 建议量规则（与桌面版一致）
 

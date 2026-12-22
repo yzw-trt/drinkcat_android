@@ -36,23 +36,53 @@ jobs:
       - name: Grant execute permission for Gradlew
         run: chmod +x ./gradlew
 
+      - name: Decode release keystore
+        id: signing
+        env:
+          DRINKCAT_KEYSTORE_BASE64: ${{ secrets.DRINKCAT_KEYSTORE_BASE64 }}
+          DRINKCAT_STORE_PASSWORD: ${{ secrets.DRINKCAT_STORE_PASSWORD }}
+          DRINKCAT_KEY_ALIAS: ${{ secrets.DRINKCAT_KEY_ALIAS }}
+          DRINKCAT_KEY_PASSWORD: ${{ secrets.DRINKCAT_KEY_PASSWORD }}
+        run: |
+          if [ -n "$DRINKCAT_KEYSTORE_BASE64" ] && [ -n "$DRINKCAT_STORE_PASSWORD" ] && [ -n "$DRINKCAT_KEY_ALIAS" ] && [ -n "$DRINKCAT_KEY_PASSWORD" ]; then
+            echo "$DRINKCAT_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/drinkcat-release.jks"
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "store_file=$RUNNER_TEMP/drinkcat-release.jks" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build signed release APK
+        if: steps.signing.outputs.enabled == 'true'
+        env:
+          DRINKCAT_STORE_FILE: ${{ steps.signing.outputs.store_file }}
+          DRINKCAT_STORE_PASSWORD: ${{ secrets.DRINKCAT_STORE_PASSWORD }}
+          DRINKCAT_KEY_ALIAS: ${{ secrets.DRINKCAT_KEY_ALIAS }}
+          DRINKCAT_KEY_PASSWORD: ${{ secrets.DRINKCAT_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --stacktrace
+
       - name: Build debug APK
+        if: steps.signing.outputs.enabled != 'true'
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Rename APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/DrinkCat-debug-${GITHUB_REF_NAME}.apk"
+          if [ "${{ steps.signing.outputs.enabled }}" = "true" ]; then
+            cp app/build/outputs/apk/release/app-release.apk "dist/DrinkCat-release-${GITHUB_REF_NAME}.apk"
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk "dist/DrinkCat-debug-${GITHUB_REF_NAME}.apk"
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DrinkCat-debug-${{ github.ref_name }}
-          path: dist/DrinkCat-debug-${{ github.ref_name }}.apk
+          name: DrinkCat-${{ github.ref_name }}
+          path: dist/*.apk
 
       - name: Upload APK to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/DrinkCat-debug-${{ github.ref_name }}.apk
+          files: dist/*.apk
           generate_release_notes: true
