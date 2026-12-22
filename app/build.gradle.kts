@@ -1,8 +1,22 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("app.cash.paparazzi")
+}
+
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+}
+
+fun signingValue(envName: String, propertyName: String): String? {
+    val fromEnv = System.getenv(envName)?.trim().orEmpty()
+    if (fromEnv.isNotEmpty()) return fromEnv
+    return keystoreProperties.getProperty(propertyName)?.trim()?.takeIf { it.isNotEmpty() }
 }
 
 android {
@@ -19,9 +33,30 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
+    signingConfigs {
+        create("release") {
+            val storeFilePath = signingValue("DRINKCAT_STORE_FILE", "storeFile")
+            val storePasswordValue = signingValue("DRINKCAT_STORE_PASSWORD", "storePassword")
+            val keyAliasValue = signingValue("DRINKCAT_KEY_ALIAS", "keyAlias")
+            val keyPasswordValue = signingValue("DRINKCAT_KEY_PASSWORD", "keyPassword")
+            if (
+                storeFilePath != null &&
+                storePasswordValue != null &&
+                keyAliasValue != null &&
+                keyPasswordValue != null
+            ) {
+                storeFile = file(storeFilePath)
+                storePassword = storePasswordValue
+                keyAlias = keyAliasValue
+                keyPassword = keyPasswordValue
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
