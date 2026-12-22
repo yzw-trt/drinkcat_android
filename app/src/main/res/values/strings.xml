@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">喝水喵</string>
+    <string name="app_full_name">DrinkCat · 喝水喵</string>
+    <string name="notification_channel_reminder">喝水提醒</string>
+    <string name="notification_channel_reminder_desc">在超过建议间隔仍未记录饮水时提醒你</string>
+    <string name="notification_channel_celebration">目标达成</string>
+    <string name="notification_channel_celebration_desc">当日首次达成饮水目标时送上祝贺</string>
+</resources>

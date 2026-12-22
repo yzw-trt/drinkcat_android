@@ -1,0 +1,2 @@
+# DrinkCat 默认无需额外混淆规则。
+-keepattributes *Annotation*
