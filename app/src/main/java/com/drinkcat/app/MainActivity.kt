@@ -15,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -26,7 +27,6 @@ import com.drinkcat.app.ui.home.HomeScreen
 import com.drinkcat.app.ui.home.HomeUiModel
 import com.drinkcat.app.ui.settings.SettingsScreen
 import com.drinkcat.app.ui.theme.DrinkCatTheme
-import com.drinkcat.app.ui.theme.SkyMist
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,19 +37,33 @@ class MainActivity : ComponentActivity() {
                 val vm: DrinkCatViewModel = viewModel()
                 val state by vm.uiState.collectAsStateWithLifecycle()
                 val nav = rememberNavController()
-                val permissionLauncher = rememberLauncherForActivityResult(
+                val notificationLauncher = rememberLauncherForActivityResult(
                     ActivityResultContracts.RequestPermission(),
                 ) { }
+                val locationLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestMultiplePermissions(),
+                ) {
+                    vm.refreshAdvice(force = true)
+                }
+
+                LaunchedEffect(Unit) {
+                    locationLauncher.launch(
+                        arrayOf(
+                            Manifest.permission.ACCESS_COARSE_LOCATION,
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                        ),
+                    )
+                }
 
                 LaunchedEffect(state.persisted.settings.remindersEnabled) {
                     if (state.persisted.settings.remindersEnabled &&
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                     ) {
-                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
                 }
 
-                Scaffold(containerColor = SkyMist) { padding ->
+                Scaffold(containerColor = Color.Transparent) { padding ->
                     Box(
                         Modifier
                             .fillMaxSize()

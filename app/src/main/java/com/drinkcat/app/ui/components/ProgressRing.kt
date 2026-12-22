@@ -14,11 +14,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.drinkcat.app.ui.theme.Aqua
-import com.drinkcat.app.ui.theme.AquaDeep
-import com.drinkcat.app.ui.theme.InkMuted
-import com.drinkcat.app.ui.theme.Success
-import com.drinkcat.app.ui.theme.Track
+import com.drinkcat.app.ui.theme.LocalGlass
 import kotlin.math.min
 
 @Composable
@@ -27,21 +23,22 @@ fun HydrationProgressRing(
     goalMl: Int,
     modifier: Modifier = Modifier,
 ) {
+    val glass = LocalGlass.current
     val progress = if (goalMl <= 0) 0f else min(1f, currentMl / goalMl.toFloat())
     val pct = (progress * 100).toInt()
     val reached = goalMl > 0 && currentMl >= goalMl
-    Box(modifier = modifier.size(176.dp), contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.size(176.dp)) {
-            val stroke = Stroke(width = 14.dp.toPx(), cap = StrokeCap.Round)
+    Box(modifier = modifier.size(188.dp), contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.size(188.dp)) {
+            val stroke = Stroke(width = 16.dp.toPx(), cap = StrokeCap.Round)
             drawArc(
-                color = Track,
+                color = glass.track,
                 startAngle = -90f,
                 sweepAngle = 360f,
                 useCenter = false,
                 style = stroke,
             )
             drawArc(
-                color = if (reached) Success else Aqua,
+                color = if (reached) glass.success else glass.accent,
                 startAngle = -90f,
                 sweepAngle = 360f * progress,
                 useCenter = false,
@@ -51,18 +48,18 @@ fun HydrationProgressRing(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "$currentMl",
-                style = MaterialTheme.typography.displaySmall.copy(fontSize = 36.sp, fontWeight = FontWeight.Bold),
-                color = AquaDeep,
+                style = MaterialTheme.typography.displaySmall.copy(fontSize = 38.sp, fontWeight = FontWeight.Bold),
+                color = glass.accentDeep,
             )
             Text(
                 text = "/ $goalMl ml",
                 style = MaterialTheme.typography.bodyMedium,
-                color = InkMuted,
+                color = glass.textMuted,
             )
             Text(
                 text = if (reached) "已达成 $pct%" else "$pct%",
                 style = MaterialTheme.typography.titleMedium,
-                color = if (reached) Success else Aqua,
+                color = if (reached) glass.success else glass.accent,
             )
         }
     }

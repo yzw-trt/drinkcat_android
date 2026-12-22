@@ -38,6 +38,7 @@ class DrinkCatViewModel(application: Application) : AndroidViewModel(application
     private val app = application as DrinkCatApplication
     private val repo = app.repository
     private val weather = app.weatherClient
+    private val locations = app.locationResolver
 
     private val refreshing = MutableStateFlow(false)
     private val celebration = MutableStateFlow<CelebrationCopy?>(null)
@@ -111,7 +112,8 @@ class DrinkCatViewModel(application: Application) : AndroidViewModel(application
                 return@launch
             }
             val fetched = withContext(Dispatchers.IO) {
-                weather.fetchAdvice(current.settings.gender)
+                val location = locations.resolve()
+                weather.fetchAdvice(current.settings.gender, location)
             }
             repo.saveAdvice(fetched)
             liveAdvice.value = fetched

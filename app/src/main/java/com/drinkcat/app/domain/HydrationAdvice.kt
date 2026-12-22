@@ -105,4 +105,22 @@ object HydrationAdvice {
             "今日${tempPart}，所在地：${ref}。"
         }
     }
+
+    fun weatherCodeToZh(code: Int?): String? {
+        if (code == null) return null
+        return when (code) {
+            0 -> "晴"
+            1 -> "晴间多云"
+            2 -> "多云"
+            3 -> "阴"
+            45, 48 -> "雾"
+            in 51..57 -> "小雨"
+            in 61..67 -> "雨"
+            in 71..77 -> "雪"
+            in 80..82 -> "阵雨"
+            in 85..86 -> "阵雪"
+            in 95..99 -> "雷阵雨"
+            else -> "多云"
+        }
+    }
 }

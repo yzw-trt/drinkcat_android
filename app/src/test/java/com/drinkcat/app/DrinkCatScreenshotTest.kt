@@ -75,6 +75,21 @@ class DrinkCatScreenshotTest {
     }
 
     @Test
+    fun homeDark() {
+        paparazzi.snapshot(name = "home_dark") {
+            DrinkCatTheme(darkTheme = true) {
+                HomeScreen(
+                    model = sampleHome(todayMl = 1250, goalMl = 2000, records = sampleRecords()),
+                    onAddWater = {},
+                    onUndo = {},
+                    onRefreshAdvice = {},
+                    onOpenSettings = {},
+                )
+            }
+        }
+    }
+
+    @Test
     fun settings() {
         paparazzi.snapshot(name = "settings") {
             DrinkCatTheme {
@@ -107,12 +122,13 @@ class DrinkCatScreenshotTest {
         advice = WeatherAdvice(
             dailyGoalMl = 2000,
             reminderIntervalMinutes = 80,
-            detail = "今日天气多云，体感温度16-23℃，所在地：上海。 请适量补水。",
+            detail = "今日天气多云，体感温度16-23℃，所在地：上海（设备定位）。 请适量补水。",
             ok = true,
             place = "上海",
             weatherZh = "多云",
             feelsMinC = 16,
             feelsMaxC = 23,
+            locationSource = "设备定位",
         ),
         refreshing = false,
         remindersEnabled = true,

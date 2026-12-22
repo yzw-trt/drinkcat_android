@@ -1,6 +1,5 @@
 package com.drinkcat.app.ui.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,8 +17,6 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -46,11 +43,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.drinkcat.app.domain.Gender
 import com.drinkcat.app.domain.UserSettings
-import com.drinkcat.app.ui.theme.Aqua
-import com.drinkcat.app.ui.theme.AquaDeep
-import com.drinkcat.app.ui.theme.CardWhite
-import com.drinkcat.app.ui.theme.InkMuted
-import com.drinkcat.app.ui.theme.SkyMist
+import com.drinkcat.app.ui.components.GlassCard
+import com.drinkcat.app.ui.components.GlassScene
+import com.drinkcat.app.ui.theme.LocalGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,127 +59,132 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     initialShowResetDialog: Boolean = false,
 ) {
+    val glass = LocalGlass.current
     var gender by remember(settings) { mutableStateOf(settings.gender) }
     var goalText by remember(settings) { mutableStateOf(settings.manualGoalMl.toString()) }
     var intervalText by remember(settings) { mutableStateOf(settings.manualIntervalMin.toString()) }
     var reminders by remember(settings) { mutableStateOf(settings.remindersEnabled) }
     var showReset by remember { mutableStateOf(initialShowResetDialog) }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = SkyMist,
-        topBar = {
-            TopAppBar(
-                title = { Text("设置") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "返回")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = SkyMist),
-            )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Text(
-                "修改每日目标或提醒间隔为 0，表示使用天气智能建议。",
-                style = MaterialTheme.typography.bodyMedium,
-                color = InkMuted,
-            )
+    GlassScene(modifier = modifier) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = { Text("设置", color = glass.text) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "返回", tint = glass.text)
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                )
+            },
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 18.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    "修改每日目标或提醒间隔为 0，表示使用天气智能建议。建议开启定位权限，城市和天气会更准确。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = glass.textMuted,
+                )
 
-            SettingsCard(title = "性别（影响基础建议）") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Gender.entries.forEach { item ->
-                        FilterChip(
-                            selected = gender == item,
-                            onClick = { gender = item },
-                            label = { Text(item.label) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Aqua,
-                                selectedLabelColor = Color.White,
+                SettingsCard(title = "性别（影响基础建议）") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Gender.entries.forEach { item ->
+                            FilterChip(
+                                selected = gender == item,
+                                onClick = { gender = item },
+                                label = { Text(item.label) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = glass.accent,
+                                    selectedLabelColor = Color.White,
+                                    containerColor = glass.glassFillStrong,
+                                    labelColor = glass.text,
+                                ),
+                            )
+                        }
+                    }
+                }
+
+                SettingsCard(title = "每日目标") {
+                    OutlinedTextField(
+                        value = goalText,
+                        onValueChange = { goalText = it.filter { ch -> ch.isDigit() }.take(4) },
+                        modifier = Modifier.fillMaxWidth(),
+                        suffix = { Text("ml") },
+                        supportingText = {
+                            Text(if ((goalText.toIntOrNull() ?: 0) == 0) "自动（天气建议 $suggestedGoalMl ml）" else "手动目标")
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
+                    )
+                }
+
+                SettingsCard(title = "提醒间隔") {
+                    OutlinedTextField(
+                        value = intervalText,
+                        onValueChange = { intervalText = it.filter { ch -> ch.isDigit() }.take(3) },
+                        modifier = Modifier.fillMaxWidth(),
+                        suffix = { Text("分钟") },
+                        supportingText = {
+                            Text(if ((intervalText.toIntOrNull() ?: 0) == 0) "自动（建议 $suggestedIntervalMin 分钟）" else "手动间隔")
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
+                    )
+                }
+
+                SettingsCard(title = "喝水提醒") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("开启定时提醒", style = MaterialTheme.typography.titleMedium, color = glass.text)
+                            Text("达标后当天不再打扰", style = MaterialTheme.typography.bodySmall, color = glass.textMuted)
+                        }
+                        Switch(checked = reminders, onCheckedChange = { reminders = it })
+                    }
+                }
+
+                Button(
+                    onClick = {
+                        onSave(
+                            UserSettings(
+                                gender = gender,
+                                manualGoalMl = goalText.toIntOrNull() ?: 0,
+                                manualIntervalMin = intervalText.toIntOrNull() ?: 0,
+                                remindersEnabled = reminders,
                             ),
                         )
-                    }
-                }
-            }
-
-            SettingsCard(title = "每日目标") {
-                OutlinedTextField(
-                    value = goalText,
-                    onValueChange = { goalText = it.filter { ch -> ch.isDigit() }.take(4) },
-                    modifier = Modifier.fillMaxWidth(),
-                    suffix = { Text("ml") },
-                    supportingText = {
-                        Text(if ((goalText.toIntOrNull() ?: 0) == 0) "自动（天气建议 $suggestedGoalMl ml）" else "手动目标")
                     },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                )
-            }
-
-            SettingsCard(title = "提醒间隔") {
-                OutlinedTextField(
-                    value = intervalText,
-                    onValueChange = { intervalText = it.filter { ch -> ch.isDigit() }.take(3) },
-                    modifier = Modifier.fillMaxWidth(),
-                    suffix = { Text("分钟") },
-                    supportingText = {
-                        Text(if ((intervalText.toIntOrNull() ?: 0) == 0) "自动（建议 $suggestedIntervalMin 分钟）" else "手动间隔")
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                )
-            }
-
-            SettingsCard(title = "喝水提醒") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = glass.accent),
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("开启定时提醒", style = MaterialTheme.typography.titleMedium)
-                        Text("达标后当天不再打扰", style = MaterialTheme.typography.bodySmall)
-                    }
-                    Switch(checked = reminders, onCheckedChange = { reminders = it })
+                    Text("保存设置")
                 }
-            }
 
-            Button(
-                onClick = {
-                    onSave(
-                        UserSettings(
-                            gender = gender,
-                            manualGoalMl = goalText.toIntOrNull() ?: 0,
-                            manualIntervalMin = intervalText.toIntOrNull() ?: 0,
-                            remindersEnabled = reminders,
-                        ),
-                    )
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Aqua),
-            ) {
-                Text("保存设置")
+                OutlinedButton(
+                    onClick = { showReset = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                ) {
+                    Text("重置今日记录", color = glass.accentDeep)
+                }
+                Spacer(Modifier.height(20.dp))
             }
-
-            OutlinedButton(
-                onClick = { showReset = true },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-            ) {
-                Text("重置今日记录", color = AquaDeep)
-            }
-            Spacer(Modifier.height(20.dp))
         }
     }
 
@@ -210,13 +210,10 @@ fun SettingsScreen(
 
 @Composable
 private fun SettingsCard(title: String, content: @Composable () -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = CardWhite),
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    val glass = LocalGlass.current
+    GlassCard(modifier = Modifier.fillMaxWidth(), strong = true) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = glass.text)
             content()
         }
     }
