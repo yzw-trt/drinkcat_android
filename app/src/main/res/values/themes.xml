@@ -2,8 +2,8 @@
 <resources>
     <style name="Theme.DrinkCat" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">#00000000</item>
-        <item name="android:navigationBarColor">#FFF7FBFD</item>
+        <item name="android:navigationBarColor">#00000000</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowBackground">#FFF4FBFE</item>
+        <item name="android:windowBackground">#FFE8F7FC</item>
     </style>
 </resources>

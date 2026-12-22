@@ -212,6 +212,7 @@ class DrinkCatRepository(private val context: Context) {
             .put("feels_max_c", advice.feelsMaxC)
             .put("fetched_at", advice.fetchedAtMillis)
             .put("fallback", advice.fromCacheOrFallback)
+            .put("location_source", advice.locationSource)
             .toString()
 
         fun decodeAdvice(raw: String): WeatherAdvice? = runCatching {
@@ -227,6 +228,7 @@ class DrinkCatRepository(private val context: Context) {
                 feelsMaxC = if (o.has("feels_max_c") && !o.isNull("feels_max_c")) o.optInt("feels_max_c") else null,
                 fetchedAtMillis = o.optLong("fetched_at"),
                 fromCacheOrFallback = o.optBoolean("fallback", false),
+                locationSource = o.optString("location_source"),
             )
         }.getOrNull()
     }

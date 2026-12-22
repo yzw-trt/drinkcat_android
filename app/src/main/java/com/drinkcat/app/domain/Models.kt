@@ -35,6 +35,7 @@ data class WeatherAdvice(
     val feelsMaxC: Int? = null,
     val fetchedAtMillis: Long = 0L,
     val fromCacheOrFallback: Boolean = false,
+    val locationSource: String = "",
 )
 
 data class CelebrationCopy(
@@ -55,4 +56,13 @@ data class DrinkCatState(
     val sessionStartMillis: Long = 0L,
 ) {
     val todayTotalMl: Int get() = records.sumOf { it.amountMl }
+}
+
+data class LocationFix(
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val placeLabel: String = "",
+    val source: String = "未知",
+) {
+    val hasCoordinates: Boolean get() = latitude != null && longitude != null
 }

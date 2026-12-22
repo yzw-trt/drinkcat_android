@@ -44,6 +44,14 @@ class HydrationAdviceTest {
     }
 
     @Test
+    fun weatherCodeMapsToChinese() {
+        assertEquals("晴", HydrationAdvice.weatherCodeToZh(0))
+        assertEquals("多云", HydrationAdvice.weatherCodeToZh(2))
+        assertEquals("雨", HydrationAdvice.weatherCodeToZh(63))
+        assertEquals("雷阵雨", HydrationAdvice.weatherCodeToZh(95))
+    }
+
+    @Test
     fun zeroMeansUseSmartAdvice() {
         val settings = UserSettings(manualGoalMl = 0, manualIntervalMin = 0)
         val advice = HydrationAdvice.fallbackAdvice(Gender.Female)
